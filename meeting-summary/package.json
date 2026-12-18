@@ -1,0 +1,8 @@
+{
+  "name": "meeting-summary",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Резюме встречи и список задач из текстовой расшифровки",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Итоги встречи</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0F4; --panel:#fff; --ink:#17212C; --muted:#5E6B79; --line:#D5DBE2;
+  --accent:#2347D9; --accent-ink:#fff; --mark:#FFE98A; --danger:#B3261E; --danger-bg:#FCEDEC;
+  --sans:'Onest',system-ui,sans-serif; --serif:'Literata',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10151B;--panel:#18202A;--ink:#E8EDF2;--muted:#93A0AE;--line:#2A3541;
+    --accent:#7C98FF;--accent-ink:#0E1524;--mark:#5A4B0F;--danger:#FF9B93;--danger-bg:#3A1C1A}
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font:16px/1.5 var(--sans);color:var(--ink);padding:0 20px 56px}
+main{max-width:1120px;margin:0 auto}
+header{padding:40px 0 28px;max-width:640px}
+h1{font:600 clamp(28px,4vw,40px)/1.1 var(--serif);margin:0 0 10px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px}
+label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:10px}
+.link{font:500 14px var(--sans);color:var(--accent);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+textarea{width:100%;min-height:340px;resize:vertical;font:15px/1.6 var(--sans);color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:4px;padding:14px}
+textarea[aria-invalid=true]{border-color:var(--danger)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{min-height:22px;margin:8px 0 14px;font-size:14px;color:var(--muted)}
+.hint.err{color:var(--danger)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 16px var(--sans);background:var(--accent);color:var(--accent-ink);
+  border:0;border-radius:4px;padding:12px 22px;cursor:pointer}
+.btn:disabled{opacity:.7;cursor:progress}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .7s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.result h2{font:600 13px var(--sans);letter-spacing:.02em;color:var(--muted);margin:0 0 10px}
+.result section+section{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.summary{font:400 19px/1.6 var(--serif);margin:0;max-width:60ch}
+.summary span{background:linear-gradient(transparent 62%,var(--mark) 62%)}
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{display:grid;grid-template-columns:130px 1fr;gap:6px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tasks li:last-child{border-bottom:0}
+.who{font-weight:600}.who.none{font-weight:400;color:var(--muted)}
+.due{grid-column:2;font-size:14px;color:var(--muted)}
+.due b{font-weight:600;color:var(--ink)}
+@media (max-width:520px){.tasks li{grid-template-columns:1fr}.due{grid-column:1}}
+.empty{margin:0;padding:14px 16px;border-left:3px solid var(--line);color:var(--muted);background:var(--bg)}
+.result>.empty{margin-bottom:24px}
+.placeholder{color:var(--muted);margin:0}
+.skel{height:14px;border-radius:3px;background:var(--line);margin-bottom:12px;animation:p 1.2s ease-in-out infinite}
+@keyframes p{50%{opacity:.45}}
+.error{background:var(--danger-bg);color:var(--danger);border-radius:4px;padding:16px}
+.error p{margin:0 0 10px;font-weight:500}
+.error .btn{background:var(--danger);color:var(--danger-bg);padding:9px 16px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Итоги встречи</h1>
+    <p>Вставьте расшифровку и получите краткое резюме и список задач — без перечитывания всего разговора.</p>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <label for="text">Текст встречи <button type="button" class="link" id="sample">Вставить пример</button></label>
+      <textarea id="text" placeholder="Например: «Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.»"></textarea>
+      <div class="hint" id="hint" role="status"></div>
+      <button class="btn" id="go" type="button">Составить итоги</button>
+    </div>
+
+    <div class="panel result" id="out" aria-live="polite">
+      <p class="placeholder">Здесь появятся резюме и задачи.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const text = $('text'), hint = $('hint'), go = $('go'), out = $('out');
+const SAMPLE = 'Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.';
+
+function el(tag, cls, content) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (content !== undefined) n.textContent = content;
+  return n;
+}
+function setHint(msg, isError) {
+  hint.textContent = msg || '';
+  hint.className = 'hint' + (isError ? ' err' : '');
+  text.setAttribute('aria-invalid', isError ? 'true' : 'false');
+}
+function setLoading(on) {
+  go.disabled = on;
+  go.replaceChildren(...(on ? [el('span', 'spin'), document.createTextNode('Обрабатываю…')]
+                            : [document.createTextNode('Составить итоги')]));
+}
+
+function showLoading() {
+  out.replaceChildren(...[100, 92, 70, 0, 85, 60].map((w) => {
+    const s = el('div', 'skel'); s.style.width = w ? w + '%' : '0'; s.style.height = w ? '14px' : '18px'; return s;
+  }));
+}
+
+function showResult({ summary, tasks, demo }) {
+  const s1 = el('section');
+  s1.append(el('h2', '', 'Резюме встречи'));
+  const p = el('p', 'summary'); p.append(el('span', '', summary)); s1.append(p);
+
+  const s2 = el('section');
+  s2.append(el('h2', '', 'Задачи'));
+  if (!tasks.length) {
+    s2.append(el('p', 'empty', 'На этой встрече задачи не обсуждали.'));
+  } else {
+    const ul = el('ul', 'tasks');
+    for (const t of tasks) {
+      const li = el('li');
+      li.append(el('div', 'who' + (t.assignee ? '' : ' none'), t.assignee || 'Не назначен'));
+      li.append(el('div', '', t.title));
+      if (t.due) { const d = el('div', 'due', 'Срок: '); d.append(el('b', '', t.due)); li.append(d); }
+      ul.append(li);
+    }
+    s2.append(ul);
+  }
+  const parts = [s1, s2];
+  if (demo) parts.unshift(el('p', 'empty', 'Демо-режим: на сервере нет ключа языковой модели, поэтому текст разобран простыми правилами. Задайте LLM_API_KEY, чтобы работала модель.'));
+  out.replaceChildren(...parts);
+}
+
+function showError(msg) {
+  const box = el('div', 'error');
+  box.setAttribute('role', 'alert');
+  box.append(el('p', '', msg));
+  const retry = el('button', 'btn', 'Повторить запрос');
+  retry.type = 'button';
+  retry.onclick = run;
+  box.append(retry);
+  out.replaceChildren(box);
+}
+
+async function run() {
+  const value = text.value.trim();
+  if (!value) {                       // пустой ввод: запрос не отправляем
+    setHint('Введите текст встречи, чтобы получить итоги.', true);
+    text.focus();
+    return;
+  }
+  setHint('');
+  setLoading(true);
+  showLoading();
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 60000);
+    const res = await fetch('/api/summarize', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: value }),
+      signal: ctrl.signal,
+    }).finally(() => clearTimeout(timer));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Что-то пошло не так. Попробуйте ещё раз.');
+    showResult(data);
+  } catch (e) {
+    showError(e.name === 'AbortError' ? 'Сервер долго не отвечает. Попробуйте ещё раз.'
+            : e instanceof TypeError ? 'Нет соединения с сервером. Проверьте интернет и повторите.'
+            : e.message);              // текст в поле не трогаем — он сохраняется
+  } finally {
+    setLoading(false);
+  }
+}
+
+go.onclick = run;
+text.addEventListener('input', () => setHint(''));
+$('sample').onclick = () => { text.value = SAMPLE; setHint(''); text.focus(); };
+</script>
+</body>
+</html>
